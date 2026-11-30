@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Registro notifiche</string>
+    <string name="listener_label">Registro notifiche di Revolut e Google Wallet</string>
+    <string name="access_on">Accesso alle notifiche attivo: registro Revolut e Google Wallet.</string>
+    <string name="access_off">Accesso alle notifiche non attivo: non sto registrando niente.</string>
+    <string name="restricted_hint">Se l’interruttore è grigio («Impostazione con restrizioni»): Info app → menu ⋮ → «Consenti impostazioni con restrizioni», poi torna qui.</string>
+    <string name="grant">Attiva accesso</string>
+    <string name="app_info">Info app</string>
+    <string name="refresh">Aggiorna</string>
+    <string name="share">Condividi</string>
+    <string name="share_subject">Registro notifiche</string>
+    <string name="count">%1$d notifiche registrate</string>
+    <string name="empty">Ancora nessuna notifica registrata.</string>
+</resources>

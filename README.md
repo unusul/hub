@@ -1,0 +1,63 @@
+# hub
+
+Personal Android apps, built and signed by GitHub Actions, installed outside the Play Store.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `build-logic/` | Gradle convention plugins shared by every module: `hub.android.application`, `hub.android.library` (SDK levels in `HubSdk.kt`) |
+| `libs/notifications/` | Reads notifications of chosen apps (`FilteredNotificationListener`), stores them in SQLite (`NotificationStore`), checks/requests access (`NotificationAccess`) |
+| `apps/notilog/` | «Registro notifiche»: logs Revolut and Google Wallet notifications, shows them, exports them as JSON |
+
+No dependencies besides the Android Gradle Plugin and Kotlin: platform APIs only (no AndroidX).
+
+## Add an app
+
+1. Create `apps/<name>/build.gradle.kts` with `plugins { id("hub.android.application") }`, a `namespace` and an
+   `applicationId` under `io.github.unusul.hub.<name>`, plus the `libs/` it uses.
+2. Add `include(":apps:<name>")` to `settings.gradle.kts`.
+
+A reusable piece goes in `libs/<name>/` with `plugins { id("hub.android.library") }`.
+
+## Build
+
+Every push to `master` builds all apps (`gradle assembleRelease`). The APKs are attached to the workflow run and,
+when the signing key is configured, published in the pre-release **latest**:
+https://github.com/unusul/hub/releases/tag/latest
+
+`versionCode` is the workflow run number, so each build installs over the previous one.
+
+## Signing key (once)
+
+All apps are signed with one key, kept by the owner and given to the workflow as repository secrets. Without it the
+APKs get a throw-away key and every update requires uninstalling (the app's data is lost).
+
+```powershell
+keytool -genkeypair -v -keystore hub-release.jks -alias hub -keyalg RSA -keysize 4096 -validity 10000
+```
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("hub-release.jks")) | gh secret set HUB_KEYSTORE_BASE64 -R unusul/hub
+```
+
+```powershell
+gh secret set HUB_KEYSTORE_PASSWORD -R unusul/hub
+```
+
+```powershell
+gh secret set HUB_KEY_ALIAS -R unusul/hub -b hub
+```
+
+```powershell
+gh secret set HUB_KEY_PASSWORD -R unusul/hub
+```
+
+Keep `hub-release.jks` and its passwords somewhere safe and outside the repo: losing them means apps can no longer
+be updated in place.
+
+## Install on the phone
+
+1. Open the **latest** release from the phone, download the APK, allow installs from the browser when asked.
+2. «Registro notifiche» → **Attiva accesso**. On Android 13+ the switch may be greyed out («Impostazione con
+   restrizioni»): **Info app** → menu ⋮ → «Consenti impostazioni con restrizioni», then turn the access on.
