@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowInsets
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ListView
@@ -13,6 +12,8 @@ import android.widget.TextView
 import io.github.unusul.hub.notifications.CapturedNotification
 import io.github.unusul.hub.notifications.NotificationAccess
 import io.github.unusul.hub.notifications.NotificationStore
+import io.github.unusul.hub.ui.SystemBars
+import io.github.unusul.hub.update.UpdateButton
 import java.text.DateFormat
 import java.util.Date
 
@@ -25,7 +26,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        padForSystemBars(findViewById(R.id.root))
+        SystemBars.padContent(findViewById(R.id.root))
         findViewById<ListView>(R.id.list).emptyView = findViewById(R.id.empty)
         bindButtons()
     }
@@ -41,6 +42,8 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.app_info).setOnClickListener { startActivity(NotificationAccess.appInfoIntent(this)) }
         findViewById<Button>(R.id.refresh).setOnClickListener { showLog() }
         findViewById<Button>(R.id.share).setOnClickListener { shareLog() }
+        val version = UpdateButton.bind(this, findViewById(R.id.update), WatchedApps.RELEASE)
+        findViewById<TextView>(R.id.version).text = getString(R.string.version, version)
     }
 
     private fun showAccessState() {
@@ -61,14 +64,6 @@ class MainActivity : Activity() {
             .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_subject))
             .putExtra(Intent.EXTRA_TEXT, store.exportJson())
         startActivity(Intent.createChooser(send, getString(R.string.share)))
-    }
-
-    private fun padForSystemBars(root: View) {
-        root.setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars())
-            view.setPadding(bars.left, view.paddingTop, bars.right, bars.bottom)
-            insets
-        }
     }
 
     private inner class LogAdapter(rows: List<CapturedNotification>) :

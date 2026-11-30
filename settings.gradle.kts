@@ -19,6 +19,8 @@ rootProject.name = "hub"
 
 // Shared libraries
 include(":libs:notifications")
+include(":libs:ui")
+include(":libs:update")
 
 // Apps
 include(":apps:notilog")

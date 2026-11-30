@@ -11,4 +11,6 @@ android {
 
 dependencies {
     implementation(project(":libs:notifications"))
+    implementation(project(":libs:ui"))
+    implementation(project(":libs:update"))
 }

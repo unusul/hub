@@ -7,7 +7,9 @@
     <string name="restricted_hint">Se l’interruttore è grigio («Impostazione con restrizioni»): Info app → menu ⋮ → «Consenti impostazioni con restrizioni», poi torna qui.</string>
     <string name="grant">Attiva accesso</string>
     <string name="app_info">Info app</string>
-    <string name="refresh">Aggiorna</string>
+    <string name="refresh">Ricarica</string>
+    <string name="update_app">Aggiorna app</string>
+    <string name="version">Versione %1$s</string>
     <string name="share">Condividi</string>
     <string name="share_subject">Registro notifiche</string>
     <string name="count">%1$d notifiche registrate</string>

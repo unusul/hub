@@ -51,13 +51,15 @@ jobs:
           path: apps/*/build/outputs/apk/release/*.apk
 
       # One rolling pre-release "latest" with every app's APK, downloadable from the phone.
+      # build.json carries the versionCode of these APKs: the apps' update button reads it (libs/update).
       - name: Publish latest release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && env.HUB_SIGNED == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          echo "{\"build\": ${{ github.run_number }}}" > "$RUNNER_TEMP/build.json"
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest apps/*/build/outputs/apk/release/*.apk \
+          gh release create latest apps/*/build/outputs/apk/release/*.apk "$RUNNER_TEMP/build.json" \
             --title "Ultima build" \
             --notes "Build ${{ github.run_number }} da ${{ github.sha }}" \
             --prerelease --target "${{ github.sha }}"

@@ -1,6 +1,7 @@
 package io.github.unusul.hub.notilog
 
 import io.github.unusul.hub.notifications.FilteredNotificationListener
+import io.github.unusul.hub.update.ReleaseSource
 
 /** Logs the notifications of the payment apps listed in [WatchedApps]. */
 class WatchedAppsListener : FilteredNotificationListener() {
@@ -8,6 +9,9 @@ class WatchedAppsListener : FilteredNotificationListener() {
 }
 
 object WatchedApps {
+    /** Where the update button looks for new builds. */
+    val RELEASE = ReleaseSource(owner = "unusul", repo = "hub", tag = "latest", apkAsset = "notilog-release.apk")
+
     /** Package name to the label shown in the log. */
     val LABELS = mapOf(
         "com.revolut.revolut" to "Revolut",

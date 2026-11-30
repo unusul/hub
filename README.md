@@ -8,6 +8,8 @@ Personal Android apps, built and signed by GitHub Actions, installed outside the
 |---|---|
 | `build-logic/` | Gradle convention plugins shared by every module: `hub.android.application`, `hub.android.library` (SDK levels in `HubSdk.kt`) |
 | `libs/notifications/` | Reads notifications of chosen apps (`FilteredNotificationListener`), stores them in SQLite (`NotificationStore`), checks/requests access (`NotificationAccess`) |
+| `libs/ui/` | Shared look: theme `Theme.Hub` (system light/dark, no framework action bar), title style `Hub.Title`, `SystemBars.padContent` for edge-to-edge (Android 15+) |
+| `libs/update/` | Self-update from the GitHub release: `UpdateButton.bind(activity, button, ReleaseSource(...))` compares the installed versionCode with the release's `build.json`, downloads the APK and opens the system installer (permission «install unknown apps» asked once) |
 | `apps/notilog/` | «Registro notifiche»: logs Revolut and Google Wallet notifications, shows them, exports them as JSON |
 
 No dependencies besides the Android Gradle Plugin and Kotlin: platform APIs only (no AndroidX).
@@ -15,7 +17,8 @@ No dependencies besides the Android Gradle Plugin and Kotlin: platform APIs only
 ## Add an app
 
 1. Create `apps/<name>/build.gradle.kts` with `plugins { id("hub.android.application") }`, a `namespace` and an
-   `applicationId` under `io.github.unusul.hub.<name>`, plus the `libs/` it uses.
+   `applicationId` under `io.github.unusul.hub.<name>`, plus the `libs/` it uses (at least `libs:ui`: manifest
+   theme `@style/Theme.Hub`, and `SystemBars.padContent(root)` in each activity).
 2. Add `include(":apps:<name>")` to `settings.gradle.kts`.
 
 A reusable piece goes in `libs/<name>/` with `plugins { id("hub.android.library") }`.
@@ -26,7 +29,8 @@ Every push to `master` builds all apps (`gradle assembleRelease`). The APKs are 
 when the signing key is configured, published in the pre-release **latest**:
 https://github.com/unusul/hub/releases/tag/latest
 
-`versionCode` is the workflow run number, so each build installs over the previous one.
+`versionCode` is the workflow run number, so each build installs over the previous one. The release also carries
+`build.json` (`{"build": <run number>}`), read by the apps' «Aggiorna app» button.
 
 ## Signing key (once)
 
