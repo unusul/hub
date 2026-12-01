@@ -40,6 +40,7 @@
             android:id="@+id/status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingTop="8dp"
             android:textAppearance="?android:attr/textAppearanceMedium" />
 
         <LinearLayout
@@ -95,11 +96,18 @@
                 android:text="@string/refresh" />
 
             <Button
-                android:id="@+id/share"
+                android:id="@+id/settings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/share" />
+                android:text="@string/settings" />
         </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:text="@string/list_hint"
+            android:textAppearance="?android:attr/textAppearanceSmall" />
     </LinearLayout>
 
     <ListView

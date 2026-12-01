@@ -24,3 +24,8 @@ include(":libs:update")
 
 // Apps
 include(":apps:notilog")
+
+// Local test tools, never built by CI: gradle ... -Phub.devtools
+if (providers.gradleProperty("hub.devtools").isPresent) {
+    include(":devtools:fakerevolut")
+}

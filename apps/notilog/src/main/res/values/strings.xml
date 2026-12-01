@@ -1,17 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Registro notifiche</string>
-    <string name="listener_label">Registro notifiche di Revolut e Google Wallet</string>
-    <string name="access_on">Accesso alle notifiche attivo: registro Revolut e Google Wallet.</string>
+    <string name="app_name">Notify Hub</string>
+    <string name="listener_label">Notify Hub: pagamenti Revolut</string>
+    <string name="access_on">Accesso alle notifiche attivo: registro i pagamenti Revolut.</string>
     <string name="access_off">Accesso alle notifiche non attivo: non sto registrando niente.</string>
     <string name="restricted_hint">Se l’interruttore è grigio («Impostazione con restrizioni»): Info app → menu ⋮ → «Consenti impostazioni con restrizioni», poi torna qui.</string>
     <string name="grant">Attiva accesso</string>
     <string name="app_info">Info app</string>
     <string name="refresh">Ricarica</string>
+    <string name="settings">Impostazioni</string>
     <string name="update_app">Aggiorna app</string>
     <string name="version">Versione %1$s</string>
-    <string name="share">Condividi</string>
-    <string name="share_subject">Registro notifiche</string>
     <string name="count">%1$d notifiche registrate</string>
     <string name="empty">Ancora nessuna notifica registrata.</string>
+    <string name="list_hint">Tocca un pagamento per aprirlo in Financial; tieni premuto per mettere o togliere la spunta.</string>
+    <string name="joint_account">cointestato</string>
+    <string name="not_a_payment">Questa notifica non è un pagamento Revolut.</string>
+
+    <string name="alert_channel">Pagamenti da registrare</string>
+    <string name="alert_channel_silent">Pagamenti da registrare (silenziosi)</string>
+    <string name="alert_sound_label">Avviso con suono</string>
+    <string name="alert_title">Registra %1$s · %2$s?</string>
+
+    <string name="retention_label">Conserva le notifiche per</string>
+    <string-array name="retention_labels">
+        <item>7 giorni</item>
+        <item>30 giorni</item>
+        <item>90 giorni</item>
+        <item>1 anno</item>
+        <item>Sempre</item>
+    </string-array>
+    <string name="categories_label">Emoji → categoria per Financial</string>
+    <string name="categories_hint">Le emoji nuove compaiono qui da sole; tocca una riga per scrivere la categoria.</string>
+    <string name="categories_empty">Nessuna emoji ancora.</string>
+    <string name="category_empty">(vuota)</string>
+    <string name="category_for">Categoria per %1$s</string>
+    <string name="save">Salva</string>
+    <string name="cancel">Annulla</string>
+    <string name="export">Esporta registro</string>
+    <string name="share_subject">Registro notifiche</string>
+    <string name="delete_all">Elimina storico</string>
+    <string name="delete_all_confirm">Eliminare tutte le %1$d notifiche registrate? Non si può annullare.</string>
+    <string name="delete">Elimina</string>
+    <string name="deleted">%1$d notifiche eliminate.</string>
 </resources>

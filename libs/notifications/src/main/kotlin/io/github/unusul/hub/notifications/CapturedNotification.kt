@@ -4,7 +4,10 @@ import android.app.Notification
 import android.service.notification.StatusBarNotification
 import org.json.JSONObject
 
-/** The readable content of a posted notification, detached from the framework objects. */
+/**
+ * The readable content of a posted notification, detached from the framework objects.
+ * [id] and [used] are set once the notification is stored (0 / false before).
+ */
 data class CapturedNotification(
     val packageName: String,
     val postedAt: Long,
@@ -16,6 +19,8 @@ data class CapturedNotification(
     val ticker: String?,
     val category: String?,
     val channelId: String?,
+    val id: Long = 0,
+    val used: Boolean = false,
 ) {
     /** Best single line to show: the expanded text when present, else the short one. */
     val body: String?
@@ -36,6 +41,7 @@ data class CapturedNotification(
         .putOpt("ticker", ticker)
         .putOpt("category", category)
         .putOpt("channelId", channelId)
+        .put("used", used)
 
     companion object {
         fun from(sbn: StatusBarNotification): CapturedNotification {
