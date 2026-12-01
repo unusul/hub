@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notify Hub</string>
-    <string name="listener_label">Notify Hub: pagamenti Revolut</string>
-    <string name="access_on">Accesso alle notifiche attivo: registro i pagamenti Revolut.</string>
+    <string name="listener_label">Notify Hub: notifiche delle app scelte</string>
+    <string name="access_on">Accesso alle notifiche attivo: registro le app scelte (%1$d).</string>
     <string name="access_off">Accesso alle notifiche non attivo: non sto registrando niente.</string>
     <string name="restricted_hint">Se l’interruttore è grigio («Impostazione con restrizioni»): Info app → menu ⋮ → «Consenti impostazioni con restrizioni», poi torna qui.</string>
     <string name="grant">Attiva accesso</string>
@@ -13,9 +13,30 @@
     <string name="version">Versione %1$s</string>
     <string name="count">%1$d notifiche registrate</string>
     <string name="empty">Ancora nessuna notifica registrata.</string>
-    <string name="list_hint">Tocca un pagamento per aprirlo in Financial; tieni premuto per mettere o togliere la spunta.</string>
+    <string name="list_hint">Tocca un pagamento per aprirlo in Financial. Scorri a destra per la spunta, a sinistra per eliminare.</string>
     <string name="joint_account">cointestato</string>
     <string name="not_a_payment">Questa notifica non è un pagamento Revolut.</string>
+    <string name="reason_not_payment">non è un pagamento</string>
+    <string name="reason">Non si aggiunge con un tocco: %1$s.</string>
+    <string name="open_in_financial">Apri in Financial</string>
+    <string name="close">Chiudi</string>
+    <string name="deleted_one">Notifica eliminata</string>
+    <string name="undo">Annulla</string>
+    <string name="reason_format_unknown">formato non ancora riconosciuto</string>
+    <string name="reason_memo_land_todo">MEMO-LAND non ancora collegato</string>
+    <string name="reason_no_destination">nessuna destinazione</string>
+    <string name="tab_all">Tutte</string>
+
+    <string name="apps_button">App da ascoltare</string>
+    <string name="apps_title">App da ascoltare</string>
+    <string name="apps_hint">Spunta le app di cui registrare le notifiche e scegli a quale app mandarle.</string>
+    <string name="apps_filter">Cerca un’app</string>
+    <string name="apps_loading">Carico l’elenco delle app…</string>
+    <string name="send_to">manda a: %1$s</string>
+    <string name="send_to_title">Notifiche di %1$s: manda a</string>
+    <string name="dest_financial">Financial</string>
+    <string name="dest_memo_land">MEMO-LAND</string>
+    <string name="dest_none">nessuna</string>
 
     <string name="alert_channel">Pagamenti da registrare</string>
     <string name="alert_channel_silent">Pagamenti da registrare (silenziosi)</string>

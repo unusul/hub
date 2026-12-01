@@ -2,6 +2,7 @@ package io.github.unusul.hub.notilog
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -10,30 +11,42 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import io.github.unusul.hub.notifications.CapturedNotification
+import io.github.unusul.hub.notifications.InstalledApps
 import io.github.unusul.hub.notifications.NotificationAccess
 import io.github.unusul.hub.notifications.NotificationRetention
 import io.github.unusul.hub.notifications.NotificationStore
+import io.github.unusul.hub.ui.ListSwipe
 import io.github.unusul.hub.ui.SystemBars
+import io.github.unusul.hub.ui.UndoBar
 import io.github.unusul.hub.update.UpdateButton
 import java.text.DateFormat
 import java.util.Date
 
 /**
- * Notification access state and the log. Tapping a payment opens Financial prefilled,
- * a long press toggles the «used» tick.
+ * Notification access state and the log, with one tab per app. Tapping a row that can go to its
+ * destination sends it there (Financial today); other rows are dimmed and show their full text.
+ * Swipe right toggles the «used» tick, swipe left deletes the row (with Annulla).
  */
 class MainActivity : Activity() {
 
     private val listener = WatchedAppsListener::class.java
     private val store by lazy { NotificationStore.get(this) }
+    private val apps by lazy { WatchedAppsStore(this) }
+    private val format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+    private val hidden = mutableSetOf<Long>()
+    private val labels = mutableMapOf<String, String>()
+    private var tab: String? = null
+    private lateinit var undoBar: UndoBar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         SystemBars.padContent(findViewById(R.id.root))
+        undoBar = UndoBar(findViewById(R.id.undo_bar), findViewById(R.id.undo_text), findViewById(R.id.undo))
         bindList()
         bindButtons()
         askToPostNotifications()
@@ -45,11 +58,16 @@ class MainActivity : Activity() {
         showLog()
     }
 
+    override fun onPause() {
+        undoBar.commitNow()
+        super.onPause()
+    }
+
     private fun bindList() {
         val list = findViewById<ListView>(R.id.list)
         list.emptyView = findViewById(R.id.empty)
-        list.setOnItemClickListener { _, _, position, _ -> openInFinancial(list.getItemAtPosition(position) as CapturedNotification) }
-        list.setOnItemLongClickListener { _, _, position, _ -> toggleUsed(list.getItemAtPosition(position) as CapturedNotification) }
+        list.setOnItemClickListener { _, _, position, _ -> open(list.getItemAtPosition(position) as CapturedNotification) }
+        ListSwipe.attach(list) { position, direction -> onSwipe(list.getItemAtPosition(position) as CapturedNotification, direction) }
     }
 
     private fun bindButtons() {
@@ -71,47 +89,110 @@ class MainActivity : Activity() {
 
     private fun showAccessState() {
         val granted = NotificationAccess.isGranted(this, listener)
-        findViewById<TextView>(R.id.status).setText(if (granted) R.string.access_on else R.string.access_off)
+        findViewById<TextView>(R.id.status).text =
+            if (granted) getString(R.string.access_on, apps.packages().size) else getString(R.string.access_off)
         findViewById<View>(R.id.access_box).visibility = if (granted) View.GONE else View.VISIBLE
     }
 
     private fun showLog() {
         NotificationRetention(this).purge(store)
-        val rows = store.all()
+        val all = store.all().filterNot { it.id in hidden }
+        showTabs(all)
+        val rows = all.filter { tab == null || it.packageName == tab }
         findViewById<ListView>(R.id.list).adapter = LogAdapter(rows)
         findViewById<TextView>(R.id.count).text = getString(R.string.count, rows.size)
     }
 
+    /** «Tutte» plus one tab per listened app and per app still present in the log. */
+    private fun showTabs(all: List<CapturedNotification>) {
+        val packages = (apps.packages() + all.map { it.packageName }).sortedBy { labelOf(it).lowercase() }
+        if (tab != null && tab !in packages) tab = null
+        val bar = findViewById<LinearLayout>(R.id.tabs)
+        bar.removeAllViews()
+        bar.addView(tabButton(getString(R.string.tab_all), null))
+        packages.forEach { bar.addView(tabButton(labelOf(it), it)) }
+    }
+
+    private fun tabButton(text: String, packageName: String?) = Button(this).apply {
+        this.text = text
+        isAllCaps = false
+        alpha = if (packageName == tab) 1f else UNSELECTED_TAB
+        setOnClickListener { tab = packageName; showLog() }
+    }
+
+    private fun labelOf(packageName: String) = labels.getOrPut(packageName) { InstalledApps.labelOf(this, packageName) }
+
+    private fun statusOf(row: CapturedNotification) = RowStatus.of(this, row, apps)
+
+    private fun open(row: CapturedNotification) {
+        val status = statusOf(row)
+        if (status.actionable) openInFinancial(row) else showDetail(row, status)
+    }
+
     private fun openInFinancial(row: CapturedNotification) = startActivity(OpenFinancialActivity.intent(this, row.id))
 
-    private fun toggleUsed(row: CapturedNotification): Boolean {
+    /** Full text of a row that cannot be sent with a tap; a joint-account payment can still go to Financial. */
+    private fun showDetail(row: CapturedNotification, status: RowStatus) {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(row.title.orEmpty().ifEmpty { labelOf(row.packageName) })
+            .setMessage(detailText(row, status))
+            .setNegativeButton(R.string.close, null)
+        if (status.payment != null) dialog.setPositiveButton(R.string.open_in_financial) { _, _ -> openInFinancial(row) }
+        dialog.show()
+    }
+
+    private fun detailText(row: CapturedNotification, status: RowStatus) = listOfNotNull(
+        "${labelOf(row.packageName)} · ${format.format(Date(row.postedAt))}",
+        row.body,
+        row.subText,
+        status.reason?.let { getString(R.string.reason, it) },
+    ).joinToString("\n\n")
+
+    private fun onSwipe(row: CapturedNotification, direction: ListSwipe.Direction) = when (direction) {
+        ListSwipe.Direction.RIGHT -> toggleUsed(row)
+        ListSwipe.Direction.LEFT -> deleteWithUndo(row)
+    }
+
+    private fun toggleUsed(row: CapturedNotification) {
         store.setUsed(row.id, !row.used)
         showLog()
-        return true
+    }
+
+    private fun deleteWithUndo(row: CapturedNotification) {
+        hidden += row.id
+        showLog()
+        undoBar.show(
+            getString(R.string.deleted_one),
+            onUndo = { hidden -= row.id; showLog() },
+            onCommit = { store.delete(row.id); hidden -= row.id },
+        )
     }
 
     private inner class LogAdapter(rows: List<CapturedNotification>) :
         ArrayAdapter<CapturedNotification>(this@MainActivity, android.R.layout.simple_list_item_2, android.R.id.text1, rows) {
 
-        private val format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             val view = super.getView(position, convertView, parent)
             val row = getItem(position)!!
-            view.findViewById<TextView>(android.R.id.text1).text = headline(row)
+            val status = statusOf(row)
+            view.translationX = 0f
+            view.alpha = if (status.actionable) 1f else DIMMED
+            view.findViewById<TextView>(android.R.id.text1).text = headline(row, status)
             view.findViewById<TextView>(android.R.id.text2).text = row.body.orEmpty()
             return view
         }
 
-        private fun headline(row: CapturedNotification): String {
-            val payment = RevolutPayment.parse(row)
-            val parts = listOfNotNull(
-                if (row.used) "✓" else null,
-                format.format(Date(row.postedAt)),
-                payment?.let { "${FinancialLink.euro(it)} · ${it.merchant}" } ?: row.title.orEmpty(),
-                if (payment?.jointAccount == true) getString(R.string.joint_account) else null,
-            )
-            return parts.joinToString(" · ")
-        }
+        private fun headline(row: CapturedNotification, status: RowStatus) = listOfNotNull(
+            if (row.used) "✓" else null,
+            format.format(Date(row.postedAt)),
+            if (tab == null) labelOf(row.packageName) else null,
+            status.payment?.let { "${FinancialLink.euro(it)} · ${it.merchant}" } ?: row.title.orEmpty(),
+            status.reason,
+        ).joinToString(" · ")
+    }
+
+    private companion object {
+        const val DIMMED = 0.45f
+        const val UNSELECTED_TAB = 0.55f
     }
 }

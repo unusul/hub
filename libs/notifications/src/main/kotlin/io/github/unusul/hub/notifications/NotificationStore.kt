@@ -49,6 +49,10 @@ class NotificationStore private constructor(context: Context) :
         writableDatabase.update(TABLE, values, "id = ?", arrayOf(id.toString()))
     }
 
+    fun delete(id: Long) {
+        writableDatabase.delete(TABLE, "id = ?", arrayOf(id.toString()))
+    }
+
     /** Deletes the notifications posted before [cutoffMillis]; returns how many. */
     fun deleteOlderThan(cutoffMillis: Long): Int =
         writableDatabase.delete(TABLE, "posted_at < ?", arrayOf(cutoffMillis.toString()))

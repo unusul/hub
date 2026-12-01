@@ -31,6 +31,7 @@ class SettingsActivity : Activity() {
         bindRetention()
         bindAlertSound()
         bindCategories()
+        findViewById<Button>(R.id.apps).setOnClickListener { startActivity(Intent(this, AppsActivity::class.java)) }
         findViewById<Button>(R.id.export).setOnClickListener { exportLog() }
         findViewById<Button>(R.id.delete_all).setOnClickListener { confirmDeleteAll() }
     }
