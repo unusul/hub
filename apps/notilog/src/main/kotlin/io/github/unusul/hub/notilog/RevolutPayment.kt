@@ -5,7 +5,8 @@ import java.math.BigDecimal
 
 /**
  * A card payment read from a Revolut notification:
- * title = merchant, text = "<emoji> Hai speso 14,21 €\nSaldo di EUR: 486,57 €".
+ * title = merchant, text = "<emoji> Hai speso 14,21 €\nSaldo di EUR: 486,57 €";
+ * a whole amount comes without decimals ("Hai speso 130 €").
  */
 data class RevolutPayment(
     val amount: BigDecimal,
@@ -17,7 +18,7 @@ data class RevolutPayment(
     companion object {
         const val PACKAGE = "com.revolut.revolut"
 
-        private val SPENT = Regex("""^(.*?)\s*Hai speso\s+([\d.]+,\d{2})\s*€""")
+        private val SPENT = Regex("""^(.*?)\s*Hai speso\s+([\d.]+(?:,\d{1,2})?)\s*€""")
         private const val JOINT_MARK = "cointestat"
         private const val VARIATION_SELECTOR = "️"
 

@@ -20,8 +20,7 @@
     <string name="reason">Non si aggiunge con un tocco: %1$s.</string>
     <string name="open_in_financial">Apri in Financial</string>
     <string name="close">Chiudi</string>
-    <string name="deleted_one">Notifica eliminata</string>
-    <string name="undo">Annulla</string>
+    <string name="delete_one_title">Eliminare questa notifica?</string>
     <string name="reason_format_unknown">formato non ancora riconosciuto</string>
     <string name="reason_memo_land_todo">MEMO-LAND non ancora collegato</string>
     <string name="reason_no_destination">nessuna destinazione</string>

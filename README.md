@@ -8,7 +8,7 @@ Personal Android apps, built and signed by GitHub Actions, installed outside the
 |---|---|
 | `build-logic/` | Gradle convention plugins shared by every module: `hub.android.application`, `hub.android.library` (SDK levels in `HubSdk.kt`) |
 | `libs/notifications/` | Reads notifications of chosen apps (`FilteredNotificationListener`), stores them in SQLite (`NotificationStore`, with a «used» flag), keeps them for a chosen number of days (`NotificationRetention`), checks/requests access (`NotificationAccess`) |
-| `libs/ui/` | Shared look: theme `Theme.Hub` (system light/dark, no framework action bar), title style `Hub.Title`, `SystemBars.padContent` for edge-to-edge (Android 15+), `ListSwipe` (horizontal swipe on ListView rows), `UndoBar` («… · Annulla» bar with delayed commit) |
+| `libs/ui/` | Shared look: theme `Theme.Hub` (system light/dark, no framework action bar), title style `Hub.Title`, `SystemBars.padContent` for edge-to-edge (Android 15+), `ListSwipe` (horizontal swipe on ListView rows) |
 | `libs/update/` | Self-update from the GitHub release: `UpdateButton.bind(activity, button, ReleaseSource(...))` compares the installed versionCode with the release's `build.json`, downloads the APK and opens the system installer (permission «install unknown apps» asked once) |
 | `apps/notilog/` | **Notify Hub**: logs Revolut notifications; for a card payment (not the joint account) posts «Registra 14,21 € · Conad?», which opens Financial prefilled (`FinancialLink`); emoji → category associations, retention, export, delete with confirmation, «used» tick. Module and applicationId keep the old name so updates install in place |
 

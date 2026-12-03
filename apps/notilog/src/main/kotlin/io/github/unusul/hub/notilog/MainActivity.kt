@@ -21,7 +21,6 @@ import io.github.unusul.hub.notifications.NotificationRetention
 import io.github.unusul.hub.notifications.NotificationStore
 import io.github.unusul.hub.ui.ListSwipe
 import io.github.unusul.hub.ui.SystemBars
-import io.github.unusul.hub.ui.UndoBar
 import io.github.unusul.hub.update.UpdateButton
 import java.text.DateFormat
 import java.util.Date
@@ -29,7 +28,7 @@ import java.util.Date
 /**
  * Notification access state and the log, with one tab per app. Tapping a row that can go to its
  * destination sends it there (Financial today); other rows are dimmed and show their full text.
- * Swipe right toggles the «used» tick, swipe left deletes the row (with Annulla).
+ * Swipe right toggles the «used» tick, swipe left deletes the row after a confirmation.
  */
 class MainActivity : Activity() {
 
@@ -37,16 +36,13 @@ class MainActivity : Activity() {
     private val store by lazy { NotificationStore.get(this) }
     private val apps by lazy { WatchedAppsStore(this) }
     private val format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-    private val hidden = mutableSetOf<Long>()
     private val labels = mutableMapOf<String, String>()
     private var tab: String? = null
-    private lateinit var undoBar: UndoBar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         SystemBars.padContent(findViewById(R.id.root))
-        undoBar = UndoBar(findViewById(R.id.undo_bar), findViewById(R.id.undo_text), findViewById(R.id.undo))
         bindList()
         bindButtons()
         askToPostNotifications()
@@ -56,11 +52,6 @@ class MainActivity : Activity() {
         super.onResume()
         showAccessState()
         showLog()
-    }
-
-    override fun onPause() {
-        undoBar.commitNow()
-        super.onPause()
     }
 
     private fun bindList() {
@@ -96,7 +87,7 @@ class MainActivity : Activity() {
 
     private fun showLog() {
         NotificationRetention(this).purge(store)
-        val all = store.all().filterNot { it.id in hidden }
+        val all = store.all()
         showTabs(all)
         val rows = all.filter { tab == null || it.packageName == tab }
         findViewById<ListView>(R.id.list).adapter = LogAdapter(rows)
@@ -150,7 +141,7 @@ class MainActivity : Activity() {
 
     private fun onSwipe(row: CapturedNotification, direction: ListSwipe.Direction) = when (direction) {
         ListSwipe.Direction.RIGHT -> toggleUsed(row)
-        ListSwipe.Direction.LEFT -> deleteWithUndo(row)
+        ListSwipe.Direction.LEFT -> confirmDelete(row)
     }
 
     private fun toggleUsed(row: CapturedNotification) {
@@ -158,14 +149,13 @@ class MainActivity : Activity() {
         showLog()
     }
 
-    private fun deleteWithUndo(row: CapturedNotification) {
-        hidden += row.id
-        showLog()
-        undoBar.show(
-            getString(R.string.deleted_one),
-            onUndo = { hidden -= row.id; showLog() },
-            onCommit = { store.delete(row.id); hidden -= row.id },
-        )
+    private fun confirmDelete(row: CapturedNotification) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.delete_one_title)
+            .setMessage(listOfNotNull(row.title, row.body).joinToString("\n"))
+            .setPositiveButton(R.string.delete) { _, _ -> store.delete(row.id); showLog() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private inner class LogAdapter(rows: List<CapturedNotification>) :
