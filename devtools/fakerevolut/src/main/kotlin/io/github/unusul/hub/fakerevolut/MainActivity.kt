@@ -24,6 +24,9 @@ class MainActivity : Activity() {
         "cointestato" to Case("Esselunga", "🛒 Hai speso 52,30 €\nSaldo del conto cointestato: 812,40 €"),
         "bar" to Case("Bar Centrale", "☕ Hai speso 1.234,50 €\nSaldo di EUR: 120,00 €"),
         "promo" to Case("Revolut", "Scopri le nuove offerte di dicembre"),
+        "usd" to Case("Demo Host", "Hai pagato 9,99 € (10,80 USD) presso Demo Host 🛍️\nSaldo EUR: 200,00 €"),
+        "autorizzata" to Case("Demo Host", "La tua carta è stata autorizzata per i pagamenti futuri presso Demo Host"),
+        "ignoto" to Case("Demo Shop", "Addebito di 12,50 € in arrivo\nSaldo EUR: 187,50 €"),
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {

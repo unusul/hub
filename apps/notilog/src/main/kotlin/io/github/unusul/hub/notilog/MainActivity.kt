@@ -128,9 +128,19 @@ class MainActivity : Activity() {
             .setTitle(row.title.orEmpty().ifEmpty { labelOf(row.packageName) })
             .setMessage(detailText(row, status))
             .setNegativeButton(R.string.close, null)
-        if (status.payment != null) dialog.setPositiveButton(R.string.open_in_financial) { _, _ -> openInFinancial(row) }
+        val guess = guessFor(row, status)
+        when {
+            status.payment != null -> dialog.setPositiveButton(R.string.open_in_financial) { _, _ -> openInFinancial(row) }
+            guess != null -> dialog.setPositiveButton(getString(R.string.open_anyway, FinancialLink.euro(guess))) { _, _ ->
+                startActivity(OpenFinancialActivity.intent(this, row.id, guess = true))
+            }
+        }
         dialog.show()
     }
+
+    /** Amount read from a dimmed row of an app sent to Financial, to open it anyway and fix it there. */
+    private fun guessFor(row: CapturedNotification, status: RowStatus) =
+        if (status.payment == null && apps.destinationOf(row.packageName) == Destination.FINANCIAL) RevolutPayment.guess(row) else null
 
     private fun detailText(row: CapturedNotification, status: RowStatus) = listOfNotNull(
         "${labelOf(row.packageName)} · ${format.format(Date(row.postedAt))}",

@@ -19,6 +19,7 @@
     <string name="reason_not_payment">non è un pagamento</string>
     <string name="reason">Non si aggiunge con un tocco: %1$s.</string>
     <string name="open_in_financial">Apri in Financial</string>
+    <string name="open_anyway">Apri comunque in Financial (%1$s)</string>
     <string name="close">Chiudi</string>
     <string name="delete_one_title">Eliminare questa notifica?</string>
     <string name="reason_format_unknown">formato non ancora riconosciuto</string>
